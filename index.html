@@ -6,10 +6,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Träning">
-<meta name="theme-color" content="#15171a">
+<meta name="theme-color" content="#14265c">
 <title>Träningslogg</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@200..500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@200..500&display=swap">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-512.png">
@@ -21,7 +21,7 @@
   --text-primary:#f3f2ee; --text-secondary:#b7b6b0; --text-muted:#8a8b8f;
   --plate-blue:#2e6be6; --plate-yellow:#f2c230; --plate-green:#2bb36a; --plate-red:#e5484d;
   --series-1:var(--plate-blue); --accent:var(--plate-blue); --danger:var(--plate-red);
-  --display:"Barlow Condensed","Avenir Next Condensed","Arial Narrow",sans-serif;
+  
   --r-lg:18px; --r-md:12px; --r-sm:8px;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -157,10 +157,7 @@ svg text{fill:var(--text-muted);font-size:11px;font-family:inherit}
 .modal-box h2{font-size:30px;color:var(--plate-yellow)}
 .modal-box p{margin:6px 0;color:var(--text-secondary)}
 
-.fab{position:fixed;right:16px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:6;min-width:52px;height:52px;border-radius:26px;border:1px solid var(--border);background:var(--surface-2);color:var(--text-primary);font:700 22px/1 var(--display);padding:0 15px;box-shadow:0 8px 22px rgba(0,0,0,.5);cursor:pointer;font-variant-numeric:tabular-nums}
-.fab.running{background:var(--plate-blue);border-color:var(--plate-blue);color:#fff}
-.fab.done{background:var(--plate-green);border-color:var(--plate-green);color:#fff;font-size:19px}
-.timer{position:fixed;right:16px;bottom:calc(152px + env(safe-area-inset-bottom));z-index:7;background:var(--surface-1);border:1px solid var(--border);border-radius:var(--r-lg);padding:16px;box-shadow:0 12px 32px rgba(0,0,0,.55);text-align:center}
+.timer{position:fixed;right:16px;z-index:7;background:var(--surface-1);border:1px solid var(--border);border-radius:var(--r-lg);padding:16px;box-shadow:0 12px 32px rgba(0,0,0,.55);text-align:center}
 .timer .row{justify-content:center}
 .tbig{font:700 64px/1 var(--display);font-variant-numeric:tabular-nums;margin-bottom:12px}
 details summary{cursor:pointer;color:var(--text-secondary);font-size:13px}
@@ -220,9 +217,9 @@ body.glass::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(
 .glass .exline{padding:11px 0}
 .glass .vbar,.glass .mbar{margin-bottom:14px}
 .glass .vbar .track,.glass .mbar .track{height:6px}
-.glass .vbar .zone{background:rgba(125,225,180,.38)}
-.glass .vbar .fill,.glass .mbar .fill{background:var(--ice);opacity:.6}
-.glass .vbar.in .fill{background:var(--ice);opacity:1}
+.glass .vbar .zone{background:rgba(255,255,255,.16)}
+.glass .vbar .fill,.glass .mbar .fill{background:var(--ice);opacity:.85}
+.glass .vbar.in .fill{background:#7fe0b4;opacity:1}
 .glass .vbar .r b{font-weight:500;font-size:14px}
 .glass .vbar.in .r{color:var(--text-primary)}
 .glass .card svg line{stroke:rgba(255,255,255,.07)}
@@ -232,14 +229,73 @@ body.glass::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(
 .glass .up{color:var(--ice)}
 /* Stoppuret bor i sidhuvudet, där det aldrig ligger över innehåll */
 .fab svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.glass .fab{top:max(12px,calc(env(safe-area-inset-top)*1.5));bottom:auto;right:max(18px,calc((100vw - var(--page))/2));min-width:40px;height:40px;padding:0 9px;border-radius:20px;background:rgba(255,255,255,.12);border-color:var(--border);box-shadow:none;font-weight:400;font-size:15px}
+.glass .fab{position:fixed;z-index:6;cursor:pointer;color:var(--text-primary);font-variant-numeric:tabular-nums;top:max(12px,calc(env(safe-area-inset-top)*1.5));bottom:auto;right:max(18px,calc((100vw - var(--page))/2));min-width:40px;height:40px;padding:0 9px;border-radius:20px;background:rgba(255,255,255,.12);border-color:var(--border);box-shadow:none;font-family:inherit;font-weight:400;font-size:15px}
 .glass .fab svg{stroke-width:1.4}
 .glass .fab.running,.glass .fab.done{background:#eef3ff;border-color:transparent;color:#14275c;font-weight:500;font-size:14px}
 .glass .timer{top:calc(max(12px,env(safe-area-inset-top)*1.5) + 60px);bottom:auto;right:max(16px,calc((100vw - var(--page))/2));background:rgba(34,56,116,.88);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
 .glass .timer .btn.primary{padding:11px 16px}
 .glass .tbig{font-weight:200;letter-spacing:-.04em}
 .glass #tip{background:rgba(30,50,108,.92);border-color:var(--border);border-radius:14px;padding:10px 14px}
-.glass .btn.danger{color:var(--text-primary)}
+
+/* Gemensamt för formulär, val och ikoner */
+.ic{display:inline-block;width:1.25em;height:1.25em;vertical-align:-.26em;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.glass .ic.lead{margin-right:8px;color:var(--ice)}
+.glass input,.glass textarea,.glass select{background-color:rgba(8,18,52,.32);min-width:0;max-width:100%;border-color:var(--border);border-radius:16px;padding:12px 14px}
+.glass input:focus,.glass textarea:focus,.glass select:focus{border-color:var(--ice);background-color:rgba(8,18,52,.45)}
+.glass textarea{display:block;min-height:96px;field-sizing:content}
+.glass #quick{min-height:134px}
+.glass input[type=date]{-webkit-appearance:none;appearance:none;display:block;width:100%;height:50px;text-align:left}
+input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
+.glass input::placeholder,.glass textarea::placeholder{color:#b9c9f0;opacity:1}
+.glass select option{color:#14275c}
+.glass h3{font-weight:500;margin:28px 0 10px}
+.glass .chips{gap:9px}
+.glass .chip,.glass .chip[data-act="useTpl"]{background:var(--surface-1);border-color:var(--border);color:var(--text-primary);font-weight:400;padding:10px 16px}
+.glass .chip.on{background:#eef3ff;border-color:transparent;color:#14275c}
+.glass .btn.danger{color:#ffd0d2}
+.glass .card.due{border-color:rgba(169,200,255,.6);box-shadow:0 16px 40px rgba(4,12,40,.22)}
+.glass .way>b{margin-bottom:6px}
+.glass .way{padding:16px 0}.glass .way:first-of-type{padding-top:0}
+.glass .ss{background:rgba(255,255,255,.12);color:var(--text-primary);font-weight:400;font-size:12px;letter-spacing:0;padding:1px 7px}
+.glass .ex{background:rgba(8,18,52,.22);border-color:var(--grid);border-radius:18px;padding:12px}
+.glass .ex>.row input{font-weight:500;padding-left:8px;background:transparent;border-color:transparent}
+.glass .ex>.row .btn,.glass .setrow .btn{background:transparent;border-color:transparent;color:var(--text-secondary);padding:7px}
+.glass .setshead .btn{padding:4px 8px;font-size:12px;white-space:nowrap}
+.glass .setshead{align-items:center;font-size:12px}
+.glass .setrow input{font-weight:300;font-size:20px;padding:9px 6px;letter-spacing:-.02em}
+.glass .hint{margin:4px 8px 10px}
+.cardio{display:grid;grid-template-columns:1fr 1fr 40px;gap:8px;margin-bottom:14px}
+.cardio input:first-child{grid-column:span 2}.cardio .btn{grid-column:3;grid-row:1}
+.glass .cardio .btn{padding:0;background:transparent;border-color:transparent}
+.glass .seg:first-child{margin-top:4px}
+.glass .tag{color:var(--text-primary)}
+.glass .up{color:#e3ecff}
+/* Historik */
+.glass .week{margin:34px 4px 14px;gap:12px}
+.glass .week:first-child{margin-top:4px}
+.glass .week b{font-weight:500;font-size:17px;line-height:1.3}
+.week .muted{display:block;white-space:nowrap}
+.glass .strip span{background:rgba(255,255,255,.1);border-radius:7px;color:var(--text-secondary)}
+.glass .strip span.on{background:var(--ice);color:#14275c;font-weight:500}
+.setln{display:block;white-space:nowrap}
+.glass .exline span:first-child{min-width:0}
+.glass .exline .pr{display:inline-block;background:var(--warm);border:0;color:#33240a;font-weight:500;font-size:11.5px;line-height:1.5;padding:1px 8px;vertical-align:1px}
+/* Övningsväljare och rekordruta */
+.glass .sheet{background:linear-gradient(#1c3370,#0f1f4e)}
+.glass .sheet-head,.glass .pitem,.glass .gtabs{border-color:var(--grid)}
+.glass .sheet-head b{font-weight:500!important;font-size:19px!important}
+.glass .sheet-head .btn{padding:12px 16px}
+.glass .pitem{padding:14px 2px}
+.glass .pitem .box{border-color:rgba(255,255,255,.4);border-width:1.5px}
+.glass .pitem.on .box{background:#eef3ff;border-color:transparent;color:#14275c}
+.glass .pitem.done{opacity:1}.glass .pitem.done .nm{color:var(--text-muted)}
+.glass .modal{background:rgba(6,14,40,.6)}
+.glass .modal-box{background:rgba(40,64,130,.92);border:1px solid var(--border);padding:30px 24px}
+.glass .modal-box p{text-wrap:balance}
+.glass .modal-box h2{font-weight:400;font-size:26px;color:var(--text-primary);margin:14px 0}
+.glass .modal-box .ic{width:52px;height:52px;stroke-width:1;color:var(--warm)}
+.glass .toast{font-weight:500;background:#eef3ff;color:#14275c}
+@media(max-width:899px){.glass .card svg text{font-size:13px}.glass .os-map svg text{font-size:14px}}
 
 /* Atlet OS */
 .os-h{font-weight:400;font-size:clamp(28px,3.4vw,42px);line-height:1.15;letter-spacing:-.03em;margin:8px 0 10px}
@@ -269,7 +325,7 @@ body.glass::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
-<body>
+<body class="glass">
 <header><div class="in"><h1>Träningslogg</h1><span class="wk" id="hdrWk"></span></div></header>
 <main id="view"></main>
 <nav>
@@ -546,6 +602,17 @@ function importText(text,endISO){
 
 /* ---------- Hjälpare ---------- */
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ICONS={
+  trophy:'<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 5.5H4.5C4.5 9 6 10.5 8.4 10.7M16 5.5h3.5c0 3.5-1.5 5-3.9 5.2M12 13v4M8.5 20h7M9.5 20c0-2 1-3 2.5-3s2.5 1 2.5 3"/>',
+  save:'<path d="M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6"/>',
+  target:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/>',
+  check:'<circle cx="12" cy="12" r="8.5"/><path d="M8.3 12.3l2.6 2.6 4.8-5.4"/>',
+  scale:'<path d="M12 4v16M8 20h8M5 7h14M5 7l-2.5 6h5zM19 7l-2.5 6h5z"/>',
+  clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  note:'<path d="M6 4h12v16H6zM9 9h6M9 12.5h6M9 16h3"/>',
+  star:'<path d="M12 4l2.4 5 5.6.7-4.1 3.8 1.1 5.5-5-2.8-5 2.8 1.1-5.5L4 9.7 9.6 9z"/>',
+  x:'<path d="M7 7l10 10M17 7L7 17"/>'};
+const ic=(n,c='')=>`<svg class="ic ${c}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]}</svg>`;
 const fmtNum=n=>String(n).replace('.',',');
 const fmtDate=(s,withDow=true)=>{const d=fromISO(s);return (withDow?cap(DOW[d.getDay()])+' ':'')+d.getDate()+' '+MONTHS[d.getMonth()]};
 // Tidsövningar (planka m.fl.) loggas i sekunder i w-fältet; längst tid = rekord
@@ -589,7 +656,7 @@ function findRecords(s){ // jämför mot alla andra pass
 }
 function celebrate(lines){
   const m=document.createElement('div');m.className='modal';
-  m.innerHTML=`<div class="modal-box"><div style="font-size:52px">🏆</div><h2>Nytt rekord!</h2>${lines.map(l=>`<p>${esc(l)}</p>`).join('')}<button class="btn primary block mt">Grymt 💪</button></div>`;
+  m.innerHTML=`<div class="modal-box">${ic('trophy')}<h2>Nytt rekord!</h2>${lines.map(l=>`<p>${esc(l)}</p>`).join('')}<button class="btn primary block mt">Grymt</button></div>`;
   m.onclick=e=>{if(e.target===m||e.target.tagName==='BUTTON')m.remove()};
   document.body.appendChild(m);
 }
@@ -598,14 +665,14 @@ function backupBanner(){
   const d=db.lastBackup?diffDays(db.lastBackup,todayISO()):null;
   const sun=fromISO(todayISO()).getDay()===0; // söndag = backupdag
   if(d!==null&&d<7&&!(sun&&d>0))return'';
-  return `<div class="banner"><span>💾 ${d===null?'Du har inte sparat någon backup än.':sun?'Det är söndag – dags för veckans backup.':`${d} dagar sedan senaste backup.`}</span><button class="btn small primary" data-act="exportJson">Spara backup</button></div>`;
+  return `<div class="banner"><span>${ic('save','lead')}${d===null?'Du har inte sparat någon backup än.':sun?'Det är söndag – dags för veckans backup.':`${d} dagar sedan senaste backup.`}</span><button class="btn small primary" data-act="exportJson">Spara backup</button></div>`;
 }
 function refreshDatalist(){document.getElementById('exlist').innerHTML=exerciseNames().map(x=>`<option value="${esc(x.name)}">`).join('')}
 
 /* ---------- Navigering ---------- */
 const view=document.getElementById('view');
 let tab='home';
-function go(t){tab=t;document.body.classList.toggle('os',t==='os');document.body.classList.toggle('glass',t==='os'||t==='home');document.querySelector('meta[name=theme-color]').content=t==='os'||t==='home'?'#14265c':'#15171a';document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));document.getElementById('tip').hidden=true;render();scrollTo(0,0)}
+function go(t){tab=t;document.body.classList.toggle('os',t==='os');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));document.getElementById('tip').hidden=true;render();scrollTo(0,0)}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.tab));
 function render(){const t=todayISO(),d=fromISO(t);document.getElementById('hdrWk').innerHTML=`${DOW_SHORT[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}, <b>v${isoWeek(t)}</b>`;({home:renderHome,log:renderLog,suggest:renderSuggest,history:renderHistory,stats:renderStats,data:renderData,os:renderOs})[tab]()}
 
@@ -633,14 +700,14 @@ function exHTML(e,i){
   const u=exU(e);
   return `<div class="ex">
     <div class="row"><input data-f="ex.${i}.name" list="exlist" value="${esc(e.name)}" placeholder="Övning, t.ex. Incline maskin" autocomplete="off">
-    <button class="btn small" data-act="delEx" data-i="${i}" aria-label="Ta bort övning">✕</button></div>
+    <button class="btn small" data-act="delEx" data-i="${i}" aria-label="Ta bort övning">${ic('x')}</button></div>
     <div class="hint" id="hint${i}">${hintFor(e.name,draft.date)}</div>
     ${e.sets.length?`<div class="setshead"><span><button class="btn small" data-act="unit" data-i="${i}" aria-label="Byt mellan kg och sekunder">${u==='s'?'Tid (s)':'Vikt (kg)'} ⇄</button></span>`+'<span>Set</span><span>Reps</span><span></span></div>':''}
     ${e.sets.map((x,j)=>`<div class="setrow">
       <input data-f="ex.${i}.sets.${j}.w" value="${x.w!=null?fmtNum(x.w):''}" inputmode="decimal" placeholder="${u==='s'?'sek':'kg'}">
       <input data-f="ex.${i}.sets.${j}.sets" value="${x.sets??''}" inputmode="numeric" placeholder="–">
       <input data-f="ex.${i}.sets.${j}.reps" value="${esc(x.reps??'')}" placeholder="${esc(x.target||'–')}">
-      <button class="btn small" data-act="delSet" data-i="${i}" data-j="${j}" aria-label="Ta bort">✕</button></div>`).join('')}
+      <button class="btn small" data-act="delSet" data-i="${i}" data-j="${j}" aria-label="Ta bort">${ic('x')}</button></div>`).join('')}
     <button class="btn small" data-act="addSet" data-i="${i}">+ Vikt / set</button>
   </div>`;
 }
@@ -663,13 +730,13 @@ function renderLog(){
     ${d.exercises.map(exHTML).join('')}
     <button class="btn small" data-act="addEx">+ Lägg till övningar</button>
     <h3>Kondition</h3>
-    ${d.cardio.map((c,i)=>`<div class="row mb"><input data-f="cardio.${i}.type" value="${esc(c.type)}" placeholder="Typ, t.ex. Löpband"><input data-f="cardio.${i}.kcal" value="${c.kcal??''}" inputmode="numeric" placeholder="kcal" style="width:90px"><input data-f="cardio.${i}.min" value="${c.min??''}" inputmode="numeric" placeholder="min" style="width:80px"><button class="btn small" data-act="delCardio" data-i="${i}" aria-label="Ta bort">✕</button></div>`).join('')}
+    ${d.cardio.map((c,i)=>`<div class="cardio"><input data-f="cardio.${i}.type" value="${esc(c.type)}" placeholder="Typ, t.ex. Löpband"><input data-f="cardio.${i}.kcal" value="${c.kcal??''}" inputmode="numeric" placeholder="kcal"><input data-f="cardio.${i}.min" value="${c.min??''}" inputmode="numeric" placeholder="min"><button class="btn small" data-act="delCardio" data-i="${i}" aria-label="Ta bort">${ic('x')}</button></div>`).join('')}
     <button class="btn small" data-act="addCardio">+ Kondition</button>
     <h3>Anteckningar</h3>
     <textarea data-f="notes" placeholder="Hur kändes det?">${esc(d.notes)}</textarea>
     <div class="row" style="margin-top:16px"><button class="btn primary block" data-act="save">${editing?'Spara ändringar':'Spara pass'}</button>
     ${editing?'<button class="btn" data-act="cancel">Avbryt</button>':''}</div>
-    ${d.exercises.length&&!editing?'<div class="row mt"><button class="btn small" data-act="saveTpl">☆ Spara som mall</button><button class="btn small" data-act="clearDraft">Rensa formuläret</button></div>':''}
+    ${d.exercises.length&&!editing?'<div class="row mt"><button class="btn small" data-act="saveTpl">'+ic('star')+' Spara som mall</button><button class="btn small" data-act="clearDraft">Rensa formuläret</button></div>':''}
   </div>`;
 }
 function setPath(path,val){
@@ -717,7 +784,7 @@ view.addEventListener('click',e=>{
       const prs=findRecords(s);
       db.sessions=db.sessions.filter(x=>x.id!==s.id);db.sessions.push(s);sortSessions();save();
       const wasEdit=!!draft.id;draft=newDraft();
-      if(prs.length)celebrate(prs);else toast(wasEdit?'Ändringar sparade':'Pass sparat 💪');
+      if(prs.length)celebrate(prs);else toast(wasEdit?'Ändringar sparade':'Pass sparat');
       wasEdit?go('history'):render();
     },
     useTpl(){
@@ -832,7 +899,7 @@ function renderPicker(){
       const on=pk.sel.has(it.k),done=inDraft.has(it.k),sg=suggestFor(it.name);
       return `<div class="pitem ${on?'on':''} ${done?'done':''}" data-k="${esc(it.k)}"><span class="box">${on||done?'✓':''}</span>
         <span class="nm">${esc(it.name)}${done?' <span class="muted small">(redan tillagd)</span>':''}<br><span class="muted small">${sg?`senast ${fmtNum(sg.last)}${U(it.name)} · rekord ${fmtNum(sg.best)}${U(it.name)}`:'ej kört än'}</span></span>
-        ${it.custom?`<button class="btn small danger" data-delc="${esc(it.k)}" aria-label="Ta bort övning">✕</button>`:''}</div>`}).join('')||'<p class="muted">Inga träffar.</p>'}
+        ${it.custom?`<button class="btn small danger" data-delc="${esc(it.k)}" aria-label="Ta bort övning">${ic('x')}</button>`:''}</div>`}).join('')||'<p class="muted">Inga träffar.</p>'}
     <button class="btn block mt" data-p="new">+ Ny övning ${q?`”${esc(pk.q.trim())}”`:`i ${esc(pk.group)}`}</button></div>`;
   updDone();
 }
@@ -880,11 +947,11 @@ function sessionCard(s){
   return `<div class="card">
     <div class="sess-head"><b>${fmtDate(s.date)}</b>
       <span><button class="btn small" data-act="edit" data-id="${s.id}">Redigera</button>
-      <button class="btn small danger" data-act="del" data-id="${s.id}" aria-label="Ta bort">✕</button></span></div>
+      <button class="btn small danger" data-act="del" data-id="${s.id}" aria-label="Ta bort">${ic('x')}</button></span></div>
     <div style="margin:6px 0 4px">${musclesOf(s).map(m=>`<span class="tag">${m}</span>`).join('')}</div>
-    ${s.exercises.map(e=>`<div class="exline"><span>${esc(e.name)}${prMarks.has(s.id+'|'+e.name.toLowerCase())?' <span class="pr" title="Nytt rekord">🏆 PR</span>':''}${e.note?` <span class="muted small">(${esc(e.note)})</span>`:''}</span><span>${esc(fmtSets(e))||'–'}</span></div>`).join('')}
+    ${s.exercises.map(e=>`<div class="exline"><span>${esc(e.name)}${prMarks.has(s.id+'|'+e.name.toLowerCase())?' <span class="pr" title="Nytt rekord">PR</span>':''}${e.note?` <span class="muted small">(${esc(e.note)})</span>`:''}</span><span>${e.sets.map(x=>fmtSet(x,exU(e))).filter(Boolean).map(t=>`<span class="setln">${esc(t)}</span>`).join('')||'–'}</span></div>`).join('')}
     ${cardio?`<div class="exline"><span>Kondition</span><span>${esc(cardio)}</span></div>`:''}
-    ${s.notes?`<div class="small muted mt">📝 ${esc(s.notes)}</div>`:''}
+    ${s.notes?`<div class="small muted mt">${ic('note','lead')}${esc(s.notes)}</div>`:''}
   </div>`;
 }
 function renderHistory(){
@@ -950,7 +1017,7 @@ function tplCard(t,{badge='',sub=''}={}){
     ${t.items.map(rot).map(it=>{const sg=suggestFor(it.name);
       return `<div class="exline"><span>${it.ss?`<span class="ss">${esc(it.ss)}</span> `:''}${esc(it.name)}<br><span class="muted small">${[it.sets&&it.reps?`${it.sets}×${esc(it.reps)}`:it.sets?`${it.sets} set`:esc(it.reps||''),sg?`senast ${fmtNum(sg.last)}${U(it.name)} · rekord ${fmtNum(sg.best)}${U(it.name)}`:'ny övning'].filter(Boolean).join(' · ')}</span></span>
       <span>${sg?(sg.up?`<b class="up">↑ ${fmtNum(sg.next)}${U(it.name)}</b>`:`${fmtNum(sg.next)}${U(it.name)}`):'–'}</span></div>`}).join('')}
-    <div class="row mt"><button class="btn primary block" data-act="useTpl" data-id="${t.id}">Starta passet</button>${t.id==='extra'?'':`<button class="btn small danger" data-act="delTpl" data-id="${t.id}" aria-label="Ta bort mall">✕</button>`}</div>
+    <div class="row mt"><button class="btn primary block" data-act="useTpl" data-id="${t.id}">Starta passet</button>${t.id==='extra'?'':`<button class="btn small danger" data-act="delTpl" data-id="${t.id}" aria-label="Ta bort mall">${ic('x')}</button>`}</div>
   </div>`;
 }
 
@@ -989,6 +1056,11 @@ function volBars(vol,prev,groups){
     return `<div class="vbar${n>=10?' in':''}" data-tip="${esc(`${g}: ${v.est?'≈':''}${n} set denna vecka${v.est?' (delvis uppskattat)':''}\nFörra veckan: ${prev[g].est?'≈':''}${prev[g].n} set\nMål: 10–20 set`)}">
       <span>${g}</span><div class="track"><div class="zone" style="left:${pct(10)}%;width:${pct(20)-pct(10)}%"></div><div class="fill" style="width:${pct(n)}%"></div></div>
       <span class="r"><b>${v.est&&n?'≈':''}${n}</b> · ${st}</span></div>`}).join('');
+}
+// Träningsdagar per vecka, snitt över de 12 senaste hela veckorna (inte den pågående)
+function avgPerWeek(){
+  const mon=mondayOf(todayISO()),from=addDays(mon,-84);
+  return new Set(db.sessions.filter(s=>s.date>=from&&s.date<mon).map(s=>s.date)).size/12;
 }
 function recentPRs(n){ // nya rekord, senaste först
   const best={},out=[];
@@ -1035,9 +1107,9 @@ function renderHome(){
     const m=addDays(mon,-7*w),n=new Set(S.filter(s=>mondayOf(s.date)===m).map(s=>s.date)).size;
     weeks.push({label:'v'+isoWeek(m),value:n,tip:`Vecka ${isoWeek(m)} (${fmtDate(m,false)}–${fmtDate(addDays(m,6),false)})\n${n} träningsdagar`});
   }
-  const avg=weeks.slice(0,7).reduce((a,w)=>a+w.value,0)/7; // hela veckor, inte den pågående
+  const avg=avgPerWeek();
   const prs=recentPRs(5),prs30=recentPRs(999).filter(p=>diffDays(p.date,today)<30).length;
-  const under=VOL_GROUPS.filter(g=>vol[g].n<10&&!['Vader','Underarmar'].includes(g));
+  const under=VOL_GROUPS.filter(g=>vol[g].n<10);
   const nx=nextTemplate();
   prMarks=computePrMarks();
   const lastS=S.find(s=>s.date<=today);
@@ -1045,8 +1117,8 @@ function renderHome(){
     <button class="btn os-link" data-act="openOs">Atlet OS: muskelkarta, 1RM och mål 2027 →</button>
     <div class="tiles">
       <div class="tile"><div class="v">${weekDays}</div><div class="l">Pass denna vecka (v${isoWeek(mon)})</div></div>
-      <div class="tile"><div class="v">${since??'–'}</div><div class="l">${since===0?'Tränat idag 💪':'Dagar sedan senaste pass'}</div></div>
-      <div class="tile"><div class="v">${fmtNum(Math.round(avg*10)/10)}</div><div class="l">Snitt pass/vecka (7 v)</div></div>
+      <div class="tile"><div class="v">${since??'–'}</div><div class="l">${since===0?'Tränat idag':'Dagar sedan senaste pass'}</div></div>
+      <div class="tile"><div class="v">${fmtNum(Math.round(avg*10)/10)}</div><div class="l">Snitt pass/vecka (12 v)</div></div>
       <div class="tile"><div class="v">${prs30}</div><div class="l">Nya rekord senaste 30 d</div></div>
     </div>
     ${nx?`<div class="card hero"><div class="sess-head"><b>${esc(nx.t.name)}</b><span class="badge">Förslag</span></div>
@@ -1054,12 +1126,12 @@ function renderHome(){
       <div class="small" style="margin-bottom:10px">${nx.t.items.map(rot).map(it=>{const sg=suggestFor(it.name);return esc(it.name)+(sg?` <span class="muted">${sg.up?'↑ ':''}${fmtNum(sg.next)}${U(it.name)}</span>`:'')}).join(' · ')}</div>
       <button class="btn primary block" data-act="useTpl" data-id="${nx.t.id}">Starta passet</button></div>`:''}
     <div class="card"><h2>Veckans volym</h2>
-      <div class="muted small" style="margin-bottom:10px">Set per muskelgrupp. Mål 10–20 set (grön zon).</div>
+      <div class="muted small" style="margin-bottom:10px">Set per muskelgrupp. Mål 10–20 set (ljus zon).</div>
       ${volBars(vol,prev,VOL_GROUPS)}
-      <div class="small mt">${under.length?`👉 <b>Under 10 set:</b> ${under.join(', ')}`:'💪 Alla stora muskelgrupper är i zonen.'}</div></div>
+      <div class="small mt">${under.length?`${ic('target','lead')}<b>Under 10 set:</b> ${under.join(', ')}`:ic('check','lead')+'Alla muskelgrupper är i zonen.'}</div></div>
     <div class="card"><h2>Pass per vecka</h2>${barChart(weeks,undefined,innerWidth<700?340:640)}</div>
     <div class="card"><h2>Senaste rekord</h2>
-      ${prs.length?prs.map(p=>`<div class="exline"><span>🏆 ${esc(p.name)} <span class="muted small">${fmtDate(p.date,false)}</span></span><span><b style="color:var(--text-primary)">${fmtNum(p.w)}${U(p.name)}</b> <span class="muted small">(+${fmtNum(Math.round((p.w-p.prev)*10)/10)})</span></span></div>`).join(''):'<p class="muted small">Inga rekord än – logga vikter så dyker de upp här.</p>'}</div>
+      ${prs.length?prs.map(p=>`<div class="exline"><span>${ic('trophy','lead')}${esc(p.name)} <span class="muted small">${fmtDate(p.date,false)}</span></span><span><b style="color:var(--text-primary)">${fmtNum(p.w)}${U(p.name)}</b> <span class="muted small">(+${fmtNum(Math.round((p.w-p.prev)*10)/10)})</span></span></div>`).join(''):'<p class="muted small">Inga rekord än – logga vikter så dyker de upp här.</p>'}</div>
     ${lastS?`<div class="seg"><b>Senaste passet</b></div>${sessionCard(lastS)}`:''}`;
 }
 function renderSuggest(){
@@ -1067,7 +1139,7 @@ function renderSuggest(){
   const days=new Set(db.sessions.filter(s=>s.date>=mon&&s.date<=today).map(s=>s.date)).size;
   const daysLeft=diffDays(today,addDays(mon,6))+1;
   const volRows=volBars(vol,prev,VOL_GROUPS);
-  const under=VOL_GROUPS.filter(g=>vol[g].n<10&&!['Vader','Underarmar'].includes(g));
+  const under=VOL_GROUPS.filter(g=>vol[g].n<10);
 
   const fb=db.templates.filter(t=>t.prog==='fb');
   const lastFb=t=>{const s=db.sessions.find(s=>s.tpl===t.id);return s?s.date:''};
@@ -1081,16 +1153,16 @@ function renderSuggest(){
   <div class="seg"><b>Forskningsbaserat</b></div>
   <div class="card">
     <h2>Veckans volym</h2>
-    <div class="muted small" style="margin-bottom:10px">Set per muskelgrupp vecka ${isoWeek(mon)}. Målet för bäst resultat är <b>10–20 set per muskel och vecka</b> (grön zon).</div>
+    <div class="muted small" style="margin-bottom:10px">Set per muskelgrupp vecka ${isoWeek(mon)}. Målet för bäst resultat är <b>10–20 set per muskel och vecka</b> (ljus zon).</div>
     ${volRows}
-    <div class="small mt">${under.length?`👉 <b>Under 10 set:</b> ${under.join(', ')}. ${daysLeft>1?`${daysLeft} dagar kvar av veckan.`:'Sista dagen i veckan.'}`:'💪 Alla stora muskelgrupper är i zonen den här veckan.'}</div>
+    <div class="small mt">${under.length?`${ic('target','lead')}<b>Under 10 set:</b> ${under.join(', ')}. ${daysLeft>1?`${daysLeft} dagar kvar av veckan.`:'Sista dagen i veckan.'}`:ic('check','lead')+'Alla muskelgrupper är i zonen den här veckan.'}</div>
     <details class="mt"><summary>Hur räknas det?</summary><div class="small muted mt">Set du har loggat räknas som de är. Saknas antal set räknas en övning som 3 set, och en ikryssad muskelgrupp utan övningar som 6 set – då visas ≈. Logga antal set för exakta siffror. Övningar räknas till alla muskler de träffar (t.ex. dips = bröst + triceps).</div></details>
   </div>
 
   <div class="card">
     <h2>Två vägar</h2>
-    <div class="way"><b>🏆 Maximal tillväxt</b><div class="small muted">10–20 set per muskel och vecka. Bäst resultat i jämförelsen gav <b>helkropp 3 dagar/vecka med supersets</b> – varje muskel tränas oftare utan att de sista seten blir sämre.</div></div>
-    <div class="way"><b>⚖️ Hållbart</b><div class="small muted">4–5 dagar/vecka på <b>60–70 % av max</b> – avsluta varje set med ungefär 3–4 reps kvar i tanken. Bra resultat utan att bo på gymmet.</div>
+    <div class="way"><b>${ic('trophy','lead')}Maximal tillväxt</b><div class="small muted">10–20 set per muskel och vecka. Bäst resultat i jämförelsen gav <b>helkropp 3 dagar/vecka med supersets</b> – varje muskel tränas oftare utan att de sista seten blir sämre.</div></div>
+    <div class="way"><b>${ic('scale','lead')}Hållbart</b><div class="small muted">4–5 dagar/vecka på <b>60–70 % av max</b> – avsluta varje set med ungefär 3–4 reps kvar i tanken. Bra resultat utan att bo på gymmet.</div>
       <div class="small mt">Den här veckan: <b>${days} av 4–5 dagar</b>${days>=4?' ✓':days+daysLeft-(db.sessions.some(s=>s.date===today)?1:0)>=4?` – ${4-days} pass kvar att hinna`:''}</div></div>
     <div class="small muted mt">Bygger på sammanfattningen du klistrade in från en enskild studie. Ta det som en riktlinje, inte en exakt sanning.</div>
   </div>
@@ -1123,7 +1195,7 @@ function barChart(data,label='Pass per vecka',W=640){
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${label}">${g}</svg>`;
 }
 function lineChart(pts,u=' kg'){
-  const W=640,H=220,pl=40,pr=14,pt=16,pb=26;
+  const W=innerWidth<700?340:640,H=220,pl=40,pr=14,pt=16,pb=26;
   const vals=pts.map(p=>p.value);let lo=Math.min(...vals),hi=Math.max(...vals);
   const padV=Math.max(2.5,(hi-lo)*.15);lo=Math.max(0,Math.floor((lo-padV)/5)*5);hi=Math.ceil((hi+padV)/5)*5;
   const t0=fromISO(pts[0].date).getTime(),t1=fromISO(pts[pts.length-1].date).getTime();
@@ -1164,7 +1236,7 @@ function renderStats(){
     const m=addDays(mon0,-7*w),n=new Set(S.filter(s=>mondayOf(s.date)===m).map(s=>s.date)).size;
     weeks.push({label:'v'+isoWeek(m),value:n,tip:`Vecka ${isoWeek(m)} (${fmtDate(m,false)}–${fmtDate(addDays(m,6),false)})\n${n} träningsdagar`});
   }
-  const avg=weeks.reduce((a,w)=>a+w.value,0)/12;
+  const avg=avgPerWeek();
   // Muskelgrupper
   const last30=inLast(30);
   const mg=MUSCLES.map(m=>{
@@ -1198,12 +1270,12 @@ function renderStats(){
       <div class="tile"><div class="v">${fmtNum(Math.round(avg*10)/10)}</div><div class="l">Snitt pass/vecka (12 v)</div></div>
       <div class="tile"><div class="v">${lastDate?diffDays(lastDate,today):'–'}</div><div class="l">Dagar sedan senaste pass</div></div>
     </div>
-    <div class="card"><h2>Pass per vecka</h2>${barChart(weeks)}</div>
+    <div class="card"><h2>Pass per vecka</h2>${barChart(weeks,undefined,innerWidth<700?340:640)}</div>
     <div class="card"><h2>Träningsdagar</h2><div class="muted small" style="margin-bottom:8px">Senaste 16 veckorna – blå = tränat</div>${activityGrid(16)}</div>
     <div class="card"><h2>Muskelgrupper</h2>
       <div class="muted small" style="margin-bottom:10px">Antal pass senaste 30 dagarna (inkl. grupper som övningarna träffar)</div>
       ${mg.map(x=>`<div class="mbar" data-tip="${esc(`${x.m}: ${x.cnt} pass senaste 30 d`+(x.since!=null?`\nSenast för ${x.since} dagar sedan`:'\nAldrig loggat'))}"><span>${x.m}</span><div class="track"><div class="fill" style="width:${x.cnt/maxCnt*100}%"></div></div><span class="r">${x.cnt} · ${x.since==null?'aldrig':x.since===0?'idag':x.since+' d sedan'}</span></div>`).join('')}
-      ${overdue.length?`<div class="small mt">⏳ <b>Längst sedan:</b> ${overdue.map(x=>`${x.m} (${x.since==null?'aldrig':x.since+' d'})`).join(', ')}</div>`:''}
+      ${overdue.length?`<div class="small mt">${ic('clock','lead')}<b>Längst sedan:</b> ${overdue.map(x=>`${x.m} (${x.since==null?'aldrig':x.since+' d'})`).join(', ')}</div>`:''}
     </div>
     <div class="card"><h2>Progression per övning</h2>${exHtml}</div>`;
   const sel=document.getElementById('exsel');if(sel)sel.onchange=()=>{selEx=sel.value;renderStats()};
@@ -1378,7 +1450,7 @@ function tickTimer(){
   if(!tBox.hidden)timerPanel();
   if(left<=0){
     clearInterval(tTick);tEnd=0;beep();navigator.vibrate&&navigator.vibrate([300,150,300]);
-    tBtn.textContent='Kör! 💪';tBtn.classList.add('done');
+    tBtn.textContent='Kör!';tBtn.classList.add('done');
     setTimeout(()=>{tBtn.innerHTML=tIcon;tBtn.classList.remove('done')},4000);
     if(!tBox.hidden)timerPanel();
   }
