@@ -168,6 +168,28 @@ table{width:100%;border-collapse:collapse;font-size:13px}
 td,th{text-align:left;padding:6px;border-top:1px solid var(--grid)}
 th{color:var(--text-muted);font-weight:500}
 .up{color:var(--plate-green)}
+/* Atlet OS: glaskort över blå skymning */
+.os-link{width:100%;text-align:left;font:700 18px/1.1 var(--display);margin-bottom:12px;padding:15px 16px}
+body.os{--grid:rgba(255,255,255,.12);--border:rgba(255,255,255,.16);--surface-2:rgba(255,255,255,.12);--text-secondary:#d3dbf3;--text-muted:#aebbe0;--series-1:#7fa6f2;--os-low:#7d6a3c;--os-mid:#c4962f;--os-high:#ffd257}
+body.os::before{content:"";position:fixed;inset:0;z-index:-1;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 400' preserveAspectRatio='none'%3E%3Cpath d='M0 220L150 110 260 190 420 40 560 180 700 90 860 210 1010 70 1200 200V400H0z' fill='%23263f86'/%3E%3Cpath d='M0 300L200 200 340 280 520 170 720 290 900 190 1200 310V400H0z' fill='%23142556'/%3E%3C/svg%3E") bottom/100% 55% no-repeat,linear-gradient(#1b3176,#3f62b8 60%,#7d8fcb)}
+body.os header{background:rgba(20,34,82,.7)}
+body.os header .in,body.os main{max-width:1240px}
+.os-h{font:700 clamp(30px,4.4vw,46px)/1.05 var(--display);margin:6px 0 6px}
+.os-h span{color:#a9c1f7}
+.os-grid{display:grid;gap:12px;margin-top:16px}
+.os-grid .card{margin:0;min-width:0;background:rgba(14,26,66,.8);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.os-grid h2{font-size:18px;margin-bottom:4px}
+.os-big{font:700 40px/1 var(--display);margin-bottom:8px}
+.os-big small{font:400 13px/1 -apple-system,sans-serif;color:var(--text-secondary)}
+@media(min-width:900px){.os-grid{grid-template-columns:repeat(4,1fr)}.os-map{grid-column:span 2;grid-row:span 2}.os-w2{grid-column:span 2}}
+.os-map svg{max-width:500px;margin:0 auto}
+.os-map svg text{font-size:12px}
+.os-vol svg text{font-size:22px}
+.os-key{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--text-secondary);margin-top:8px}
+.os-key i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
+.os-goal{display:grid;grid-template-columns:1fr 92px;gap:2px 10px;align-items:center;padding:9px 0;border-top:1px solid var(--grid)}
+.os-goal label{margin:0;color:var(--text-primary);font-size:14px}
+.os-goal input{padding:8px 10px;text-align:center;grid-row:span 2}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -507,9 +529,9 @@ function refreshDatalist(){document.getElementById('exlist').innerHTML=exerciseN
 /* ---------- Navigering ---------- */
 const view=document.getElementById('view');
 let tab='home';
-function go(t){tab=t;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));document.getElementById('tip').hidden=true;render();scrollTo(0,0)}
+function go(t){tab=t;document.body.classList.toggle('os',t==='os');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));document.getElementById('tip').hidden=true;render();scrollTo(0,0)}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.tab));
-function render(){const t=todayISO(),d=fromISO(t);document.getElementById('hdrWk').innerHTML=`${DOW_SHORT[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}, <b>v${isoWeek(t)}</b>`;({home:renderHome,log:renderLog,suggest:renderSuggest,history:renderHistory,stats:renderStats,data:renderData})[tab]()}
+function render(){const t=todayISO(),d=fromISO(t);document.getElementById('hdrWk').innerHTML=`${DOW_SHORT[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}, <b>v${isoWeek(t)}</b>`;({home:renderHome,log:renderLog,suggest:renderSuggest,history:renderHistory,stats:renderStats,data:renderData,os:renderOs})[tab]()}
 
 /* ---------- Logga ---------- */
 const newDraft=()=>({id:null,date:todayISO(),muscles:[],exercises:[],cardio:[],notes:''});
@@ -655,6 +677,7 @@ view.addEventListener('click',e=>{
         db.lastBackup=todayISO();save();toast('Backup sparad ✓');render();
       }catch(err){if(err.name!=='AbortError')toast('Kunde inte spara backup')}
     },
+    openOs(){go('os')},
     importJson(){document.getElementById('jsonfile').click()},
     importText(){
       const txt=document.getElementById('imptext').value,end=document.getElementById('impdate').value;
@@ -870,9 +893,8 @@ function exSetCount(e){
   if(e.sets.length>1)return{n:e.sets.length,est:false};
   return{n:3,est:true};
 }
-function weeklySets(mon){
+function weeklySets(mon,end=addDays(mon,6)){
   const vol={};VOL_GROUPS.forEach(g=>vol[g]={n:0,est:false});
-  const end=addDays(mon,6);
   for(const s of db.sessions){
     if(s.date<mon||s.date>end)continue;
     const hit=new Set();
@@ -944,6 +966,7 @@ function renderHome(){
   prMarks=computePrMarks();
   const lastS=S.find(s=>s.date<=today);
   view.innerHTML=`${backupBanner()}
+    <button class="btn os-link" data-act="openOs">Atlet OS: muskelkarta, 1RM och mål 2027 →</button>
     <div class="tiles">
       <div class="tile"><div class="v">${weekDays}</div><div class="l">Pass denna vecka (v${isoWeek(mon)})</div></div>
       <div class="tile"><div class="v">${since??'–'}</div><div class="l">${since===0?'Tränat idag 💪':'Dagar sedan senaste pass'}</div></div>
@@ -1009,8 +1032,8 @@ function renderSuggest(){
 
 /* ---------- Statistik ---------- */
 let selEx=null;
-function barChart(data){
-  const W=640,H=190,pl=26,pr=6,pt=18,pb=24,ymax=Math.max(1,...data.map(d=>d.value)),step=ymax>8?2:1;
+function barChart(data,label='Pass per vecka'){
+  const W=640,H=190,pl=26,pr=6,pt=18,pb=24,ymax=Math.max(1,...data.map(d=>d.value)),step=ymax>16?Math.ceil(ymax/40)*10:ymax>8?2:1;
   const cw=(W-pl-pr)/data.length,bw=Math.min(40,cw-6),y=v=>pt+(H-pt-pb)*(1-v/ymax),base=y(0);
   let g='';
   for(let v=0;v<=ymax;v+=step)g+=`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/><text x="${pl-8}" y="${y(v)+4}" text-anchor="end">${v}</text>`;
@@ -1018,10 +1041,10 @@ function barChart(data){
     const x=pl+i*cw+(cw-bw)/2,top=y(d.value),r=Math.min(4,base-top);
     if(d.value>0)g+=`<path d="M${x},${base}V${top+r}Q${x},${top} ${x+r},${top}H${x+bw-r}Q${x+bw},${top} ${x+bw},${top+r}V${base}Z" fill="var(--series-1)"/>`;
     if(i%2===(data.length-1)%2)g+=`<text x="${x+bw/2}" y="${H-6}" text-anchor="middle">${esc(d.label)}</text>`;
-    if(i===data.length-1)g+=`<text x="${x+bw/2}" y="${top-6}" text-anchor="middle" style="fill:var(--text-primary);font-weight:600">${d.value}</text>`;
+    if(i===data.length-1)g+=`<text x="${x+bw/2}" y="${top-6}" text-anchor="middle" style="fill:var(--text-primary);font-weight:600">${fmtNum(d.value)}</text>`;
     g+=`<rect x="${pl+i*cw}" y="${pt}" width="${cw}" height="${base-pt}" fill="transparent" data-tip="${esc(d.tip)}"/>`;
   });
-  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Pass per vecka">${g}</svg>`;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${label}">${g}</svg>`;
 }
 function lineChart(pts,u=' kg'){
   const W=640,H=220,pl=40,pr=14,pt=16,pb=26;
@@ -1110,6 +1133,106 @@ function renderStats(){
   const sel=document.getElementById('exsel');if(sel)sel.onchange=()=>{selEx=sel.value;renderStats()};
 }
 
+/* ---------- Atlet OS ---------- */
+const GOAL_YEAR=2027;
+// Epley. Över 12 reps blir uppskattningen för osäker; "8-12" räknas som 8
+const e1rm=(w,reps)=>{const r=parseInt(reps);return w>0&&r>=1&&r<=12?(r===1?w:w*(1+r/30)):null};
+console.assert(e1rm(100,'1')===100&&e1rm(90,'10-12')===120&&e1rm(50,'')===null&&e1rm(50,'20')===null,'e1rm');
+const r1=n=>Math.round(n*10)/10;
+const isKg=e=>exU(e)!=='s';
+// Bästa värde per övning och dag, äldst först
+function liftSeries(val){
+  const m={};
+  for(const s of [...db.sessions].reverse()){
+    if(s.date>todayISO())continue;
+    for(const e of s.exercises){
+      if(!isKg(e))continue;
+      const v=Math.max(...e.sets.map(x=>val(x)??-Infinity));if(!isFinite(v))continue;
+      const l=m[e.name.toLowerCase()]??={name:e.name,pts:[]},p=l.pts[l.pts.length-1];
+      if(p&&p.date===s.date)p.value=Math.max(p.value,v);else l.pts.push({date:s.date,value:v});
+    }
+  }
+  return Object.values(m).sort((a,b)=>b.pts.length-a.pts.length);
+}
+const LIFT_COLORS=['#3987e5','#d95926','#199e70'];
+function multiLine(lifts){
+  const W=640,H=230,pl=40,pr=16,pt=12,pb=26,all=lifts.flatMap(l=>l.pts),vs=all.map(p=>p.value),ds=all.map(p=>p.date).sort();
+  let lo=Math.floor(Math.min(...vs)/10)*10,hi=Math.ceil(Math.max(...vs)/10)*10;if(hi===lo)hi+=10;
+  const span=diffDays(ds[0],ds[ds.length-1])||1,x=d=>pl+(W-pl-pr)*diffDays(ds[0],d)/span,y=v=>pt+(H-pt-pb)*(1-(v-lo)/(hi-lo));
+  let g='';
+  for(let k=0;k<=4;k++){const v=lo+(hi-lo)*k/4;g+=`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/><text x="${pl-8}" y="${y(v)+4}" text-anchor="end">${fmtNum(r1(v))}</text>`}
+  g+=`<text x="${pl}" y="${H-6}">${fmtDate(ds[0],false)}</text>`+(ds[0]!==ds[ds.length-1]?`<text x="${W-pr}" y="${H-6}" text-anchor="end">${fmtDate(ds[ds.length-1],false)}</text>`:'');
+  lifts.forEach((l,i)=>{
+    g+=`<path d="${l.pts.map((p,j)=>(j?'L':'M')+x(p.date)+','+y(p.value)).join('')}" fill="none" stroke="${LIFT_COLORS[i]}" stroke-width="2" stroke-linejoin="round"/>`;
+    l.pts.forEach(p=>g+=`<circle cx="${x(p.date)}" cy="${y(p.value)}" r="4" fill="${LIFT_COLORS[i]}" stroke="#0e1a42" stroke-width="2"/><circle cx="${x(p.date)}" cy="${y(p.value)}" r="12" fill="transparent" data-tip="${esc(`${l.name}\n${fmtDate(p.date)}: ${fmtNum(r1(p.value))} kg`)}"/>`);
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Styrkeutveckling per övning">${g}</svg>`;
+}
+// Halva kroppen ritas en gång och speglas
+const BODY='M0,48L9,50 11,64C20,70 38,72 46,84C54,94 54,110 57,130C60,150 66,170 70,196L74,214C76,224 68,228 65,218L60,200C54,180 46,160 42,138L39,118C38,140 34,155 33,170C34,190 40,205 40,225C41,260 36,285 32,305C34,325 32,345 26,375L25,392 32,402H14L15,380C11,350 10,325 12,305C10,275 6,250 3,222L0,218Z';
+const ARM='M41,104C50,108 54,122 54,140C49,146 45,142 43,134C41,122 40,112 41,104Z';
+const LIMBS=[['Axlar','M33,73C46,76 53,88 51,106C44,102 37,92 31,80Z'],['Underarmar','M46,146C52,150 57,146 59,152C63,168 66,182 67,198L62,200C56,184 49,166 46,146Z'],['Vader','M14,312C20,308 28,308 31,312C32,332 29,350 24,372H17C14,350 12,330 14,312Z']];
+const MAP={
+  Framsida:[...LIMBS,['Biceps',ARM],['Bröst','M2,80C14,74 26,76 31,84C36,92 38,102 36,108C26,118 10,118 2,110Z'],
+    ['Mage & core','M2,121H13V136H2ZM2,139H13V154H2ZM2,157H13V172H2ZM2,175H13L9,198 2,206ZM16,122C24,121 31,117 35,114C34,135 30,152 30,168C24,180 18,186 16,176Z'],
+    ['Ben','M6,212C16,200 26,188 33,182C39,200 39,225 37,250C35,275 31,290 27,296C18,298 14,290 12,278C10,255 7,232 6,212Z']],
+  Baksida:[...LIMBS,['Triceps',ARM],['Rygg','M2,60L9,64C16,72 24,76 29,82C36,92 38,104 37,118C35,136 30,150 24,158L2,172Z'],
+    ['Ben','M2,180C14,172 28,172 34,184C40,200 38,214 34,220C22,226 8,224 3,216ZM6,226C16,230 30,229 38,222C39,250 35,280 29,298C22,302 15,298 13,288C10,266 7,246 6,226Z']]};
+// 28 dagar: 40 set = appens mål på 10 set/vecka
+const osFill=n=>n>=40?'var(--os-high)':n>=20?'var(--os-mid)':n>0?'var(--os-low)':'rgba(255,255,255,.14)';
+const setTxt=v=>(v.est&&v.n?'≈':'')+v.n;
+function muscleMap(vol){
+  return `<svg viewBox="0 0 400 430" role="img" aria-label="Muskelkarta, siffrorna finns under Set per muskelgrupp">${Object.entries(MAP).map(([side,ms],i)=>{
+    const half=`<path d="${BODY}" fill="rgba(170,192,245,.3)"/>`+ms.map(([m,d])=>`<path d="${d}" fill="${osFill(vol[m].n)}" stroke="#0e1a42" data-tip="${esc(`${m}: ${setTxt(vol[m])} set på 28 dagar`)}"/>`).join('');
+    return `<g transform="translate(${100+i*200},4)"><ellipse cy="28" rx="17" ry="22" fill="rgba(170,192,245,.3)"/>${half}<g transform="scale(-1,1)">${half}</g><text y="422" text-anchor="middle">${side}</text></g>`}).join('')}</svg>`;
+}
+function renderOs(){
+  const S=db.sessions,today=todayISO();
+  if(!S.length){view.innerHTML='<div class="card muted">Inga pass ännu. Logga ditt första under “Logga” eller återställ en backup under “Data”.</div>';return}
+  const from=addDays(today,-27),vol=weeklySets(from,today),past=S.filter(s=>s.date<=today),recent=past.filter(s=>s.date>=from);
+  const ranked=[...VOL_GROUPS].sort((a,b)=>vol[b].n-vol[a].n),top=ranked[0],none=ranked.filter(g=>!vol[g].n);
+  // Varje övning räknas en gång här, även om den träffar flera muskler
+  const counts=recent.flatMap(s=>s.exercises).map(exSetCount),total={n:counts.reduce((a,c)=>a+c.n,0),est:counts.some(c=>c.est)};
+  // Utan loggade reps går 1RM inte att räkna, då visas tyngsta vikt i stället
+  const heavy=liftSeries(x=>x.w),est=liftSeries(x=>e1rm(x.w,x.reps)),has1rm=est.some(l=>l.pts.length>1),lifts=(has1rm?est:heavy).slice(0,3);
+  const mon=mondayOf(today),weeks=[];let done=0,missing=0;
+  for(let w=7;w>=0;w--){
+    const m=addDays(mon,-7*w),e=addDays(m,6);let kg=0;
+    for(const s of past)if(s.date>=m&&s.date<=e)for(const ex of s.exercises)if(isKg(ex))for(const x of ex.sets){
+      if(x.w==null)continue;
+      const r=parseInt(x.reps);if(r>0){kg+=x.w*r*(x.sets||1);done++}else missing++;
+    }
+    weeks.push({label:'v'+isoWeek(m),value:r1(kg/1000),tip:`Vecka ${isoWeek(m)}\n${Math.round(kg).toLocaleString('sv-SE')} kg`});
+  }
+  const nx=nextTemplate(),goals=db.goals||{},goalLifts=[...heavy.filter(l=>l.name.toLowerCase() in goals),...heavy.filter(l=>!(l.name.toLowerCase() in goals)).slice(0,3)].slice(0,Math.max(3,Object.keys(goals).length));
+  const months=Math.max(1,diffDays(today,GOAL_YEAR+'-12-31')/30.4);
+  view.innerHTML=`<div class="muted small">${fmtDate(today)} · senaste 28 dagarna</div>
+  <h2 class="os-h">${vol[top].n?`${top} bär lasset. <span>${setTxt(vol[top])} set på 28 dagar.</span>`:'Dags att komma igång. <span>Inga set på 28 dagar.</span>'}</h2>
+  <div class="small" style="color:var(--text-secondary)">${new Set(recent.map(s=>s.date)).size} träningsdagar${none.length?` · Otränat: ${none.join(', ')}`:' · Alla muskelgrupper tränade'}</div>
+  <div class="os-grid">
+    <div class="card os-map"><h2>Muskelkarta</h2><div class="os-big">${setTxt(total)} <small>set, 28 dagar</small></div>${muscleMap(vol)}
+      <div class="os-key">${[[1,'1–19 set'],[20,'20–39'],[40,'40+ (mål)'],[0,'Otränat']].map(([n,t])=>`<span><i style="background:${osFill(n)}"></i>${t}</span>`).join('')}</div></div>
+    <div class="card os-w2"><h2>${has1rm?'Estimerat 1RM':'Tyngsta vikt'}</h2>${lifts.length?`<div class="os-key" style="margin:0 0 10px">${lifts.map((l,i)=>`<span><i style="background:${LIFT_COLORS[i]}"></i>${esc(l.name)} <b>${fmtNum(r1(l.pts[l.pts.length-1].value))} kg</b></span>`).join('')}</div>${multiLine(lifts)}`:''}
+      ${has1rm?'':'<div class="muted small mt">Logga reps (1–12) på samma övning två gånger så visas estimerat 1RM här.</div>'}</div>
+    <div class="card os-vol"><h2>Veckovolym</h2>${done?`<div class="os-big">${fmtNum(weeks[7].value)} <small>ton denna vecka</small></div>${barChart(weeks,'Ton lyft per vecka')}`:''}
+      ${missing?`<div class="muted small mt">${missing} av ${done+missing} viktrader saknar reps och räknas inte.</div>`:done?'':'<div class="muted small">Inga vikter loggade på 8 veckor.</div>'}</div>
+    <div class="card"><h2>Nästa pass</h2>${nx?`<div class="muted small" style="margin-bottom:6px">${esc(nx.t.name)} · ${esc(nx.why)}</div>${nx.t.items.map(rot).map(it=>{const sg=suggestFor(it.name);return `<div class="exline"><span>${esc(it.name)}</span><span>${[it.sets,it.reps].filter(Boolean).map(esc).join('×')}${sg?` · ${fmtNum(sg.next)}${U(it.name)}`:''}</span></div>`}).join('')}<button class="btn primary block mt" data-act="useTpl" data-id="${esc(nx.t.id)}">Starta passet</button>`:'<div class="muted small">Inga mallar. Återställ dem under Data.</div>'}</div>
+    <div class="card os-w2"><h2>Set per muskelgrupp</h2><div class="muted small" style="margin-bottom:10px">28 dagar${VOL_GROUPS.some(g=>vol[g].est)?' · ≈ delvis uppskattat':''}</div>
+      ${ranked.map(g=>`<div class="mbar"><span>${g}</span><div class="track"><div class="fill" style="width:${vol[g].n/Math.max(1,vol[top].n)*100}%;background:var(--series-1)"></div></div><span class="r">${setTxt(vol[g])} set</span></div>`).join('')}</div>
+    <div class="card"><h2>Mål ${GOAL_YEAR}</h2><div class="muted small" style="margin-bottom:6px">Tyngsta vikt i kg vid årets slut</div>
+      ${goalLifts.map((l,i)=>{const k=l.name.toLowerCase(),best=Math.max(...l.pts.map(p=>p.value)),g=goals[k];
+        return `<div class="os-goal"><label for="goal${i}">${esc(l.name)}</label><input id="goal${i}" data-goal="${esc(k)}" inputmode="decimal" placeholder="kg" value="${g?fmtNum(g):''}"><span class="muted small">Rekord ${fmtNum(best)} kg${g?(best>=g?' · ✓ nått':` · +${fmtNum(r1((g-best)/months))} kg/mån`):''}</span></div>`}).join('')||'<div class="muted small">Logga vikter först.</div>'}</div>
+    <div class="card"><h2>Senaste passen</h2>${past.slice(0,5).map(s=>`<div class="exline"><span>${fmtDate(s.date)}</span><span>${musclesOf(s).slice(0,3).map(esc).join(', ')||'Kondition'}</span></div>`).join('')}</div>
+  </div>`;
+}
+view.addEventListener('change',e=>{
+  const k=e.target.dataset.goal;if(k===undefined)return;
+  const v=parseFloat(e.target.value.replace(',','.'));
+  db.goals=db.goals||{};
+  if(v>0)db.goals[k]=v;else delete db.goals[k];
+  save();const y=scrollY;render();scrollTo(0,y);
+});
+
 /* ---------- Data ---------- */
 function renderData(){
   view.innerHTML=`
@@ -1183,7 +1306,7 @@ tBox.onclick=e=>{
 };
 
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js');
-go(['home','log','suggest','history','stats','data'].includes(location.hash.slice(1))?location.hash.slice(1):'home');
+go(['home','log','suggest','history','stats','data','os'].includes(location.hash.slice(1))?location.hash.slice(1):'home');
 </script>
 </body>
 </html>
