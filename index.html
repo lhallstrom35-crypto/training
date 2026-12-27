@@ -581,6 +581,7 @@ function migrate(){
     db.renamed1=true}
   if(!db.renamed2){for(const t of db.templates)for(const it of t.items)if(it.alt)it.alt=it.alt.map(n=>n==='Leg raise'?'Liggande benlyft':n);db.renamed2=true}
   if(!db.renamed3){for(const x of db.sessions||[])for(const e of x.exercises)if(/^face pulls?$/i.test(e.name.trim()))e.name='Face pulls (bakre axel)';db.renamed3=true}
+  if(!db.timeV2){for(const x of db.sessions||[])for(const e of x.exercises)if(e.unit==='s'||(!e.unit&&/plank/i.test(e.name))){e.unit='s';for(const st of e.sets)if(st.t==null&&st.w!=null){st.t=st.w;st.w=null}}db.timeV2=true} // tid flyttas från w till t så vikt kan loggas också
 }
 if(!db||!Array.isArray(db.sessions)){db={sessions:[]};importText(document.getElementById('seed').textContent,'2026-10-05')}
 migrate();save();
@@ -619,16 +620,18 @@ const fmtDate=(s,withDow=true)=>{const d=fromISO(s);return (withDow?cap(DOW[d.ge
 function unitOf(name){const k=(name||'').toLowerCase();return /plank/.test(k)||db.sessions.some(s=>s.exercises.some(e=>e.unit==='s'&&e.name.toLowerCase()===k))?'s':'kg'}
 const exU=e=>e.unit||unitOf(e.name);
 const U=name=>' '+unitOf(name);
-function fmtSet(x,u='kg'){
-  let s=x.w!=null?fmtNum(x.w)+' '+u:'';
+function fmtSet(x){
+  let s=[x.w!=null?fmtNum(x.w)+' kg':'',x.t!=null?fmtNum(x.t)+' s':''].filter(Boolean).join(' · ');
   if(x.sets&&x.reps)s+=` ${x.sets}×${x.reps}`;
   else if(x.sets)s+=` · ${x.sets} set`;
   else if(x.reps)s+=` × ${x.reps}`;
   if(x.note)s+=` (${x.note})`;
   return s.trim();
 }
-const fmtSets=e=>e.sets.map(x=>fmtSet(x,exU(e))).filter(Boolean).join(', ');
-const maxW=e=>Math.max(-Infinity,...e.sets.map(x=>x.w).filter(w=>w!=null));
+const fmtSets=e=>e.sets.map(fmtSet).filter(Boolean).join(', ');
+const isTimed=e=>e.unit==='s'||(!e.unit&&/plank/i.test(e.name));
+// Tidsövningar mäts i tid (rekord = längst), övriga i vikt
+const maxW=e=>Math.max(-Infinity,...e.sets.map(x=>isTimed(e)?x.t:x.w).filter(w=>w!=null));
 function musclesOf(s){
   const set=new Set(s.muscles);
   for(const e of s.exercises){const n=e.name.toLowerCase();for(const[r,g]of IMPLIED)if(r.test(n))set.add(g)}
@@ -702,11 +705,11 @@ function exHTML(e,i){
     <div class="row"><input data-f="ex.${i}.name" list="exlist" value="${esc(e.name)}" placeholder="Övning, t.ex. Incline maskin" autocomplete="off">
     <button class="btn small" data-act="delEx" data-i="${i}" aria-label="Ta bort övning">${ic('x')}</button></div>
     <div class="hint" id="hint${i}">${hintFor(e.name,draft.date)}</div>
-    ${e.sets.length?`<div class="setshead"><span><button class="btn small" data-act="unit" data-i="${i}" aria-label="Byt mellan kg och sekunder">${u==='s'?'Tid (s)':'Vikt (kg)'} ⇄</button></span>`+'<span>Set</span><span>Reps</span><span></span></div>':''}
+    ${e.sets.length?`<div class="setshead"><span>Vikt (kg)</span><span>Set</span><span><button class="btn small" data-act="unit" data-i="${i}" aria-label="Byt mellan reps och sekunder">${u==='s'?'Tid (s)':'Reps'} ⇄</button></span><span></span></div>`:''}
     ${e.sets.map((x,j)=>`<div class="setrow">
-      <input data-f="ex.${i}.sets.${j}.w" value="${x.w!=null?fmtNum(x.w):''}" inputmode="decimal" placeholder="${u==='s'?'sek':'kg'}">
+      <input data-f="ex.${i}.sets.${j}.w" value="${x.w!=null?fmtNum(x.w):''}" inputmode="decimal" placeholder="kg">
       <input data-f="ex.${i}.sets.${j}.sets" value="${x.sets??''}" inputmode="numeric" placeholder="–">
-      <input data-f="ex.${i}.sets.${j}.reps" value="${esc(x.reps??'')}" placeholder="${esc(x.target||'–')}">
+      ${u==='s'?`<input data-f="ex.${i}.sets.${j}.t" value="${x.t!=null?fmtNum(x.t):''}" inputmode="decimal" placeholder="${esc(x.target||'sek')}">`:`<input data-f="ex.${i}.sets.${j}.reps" value="${esc(x.reps??'')}" placeholder="${esc(x.target||'–')}">`}
       <button class="btn small" data-act="delSet" data-i="${i}" data-j="${j}" aria-label="Ta bort">${ic('x')}</button></div>`).join('')}
     <button class="btn small" data-act="addSet" data-i="${i}">+ Vikt / set</button>
   </div>`;
@@ -743,7 +746,7 @@ function setPath(path,val){
   const ks=path.split('.');let o=draft;
   for(let i=0;i<ks.length-1;i++)o=o[ks[i]==='ex'?'exercises':ks[i]];
   const last=ks[ks.length-1];
-  if(last==='w'){val=parseFloat(val.replace(',','.'));if(isNaN(val))val=null}
+  if(last==='w'||last==='t'){val=parseFloat(val.replace(',','.'));if(isNaN(val))val=null}
   else if(last==='sets'||last==='kcal'||last==='min'){val=parseInt(val);if(isNaN(val))val=null}
   o[last]=val;
 }
@@ -777,7 +780,7 @@ view.addEventListener('click',e=>{
     },
     save(){
       const s={...draft,id:draft.id||uid()};
-      s.exercises=s.exercises.map(e=>({...e,name:canonEx(cap(e.name.trim())),unit:exU(e)==='s'?'s':undefined,sets:e.sets.filter(x=>x.w!=null||x.sets||x.reps).map(({target,...x})=>x)})).filter(e=>e.name);
+      s.exercises=s.exercises.map(e=>({...e,name:canonEx(cap(e.name.trim())),unit:exU(e)==='s'?'s':undefined,sets:e.sets.filter(x=>x.w!=null||x.t!=null||x.sets||x.reps).map(({target,...x})=>x)})).filter(e=>e.name);
       s.cardio=s.cardio.filter(c=>c.type||c.kcal||c.min);
       if(!s.date){toast('Välj datum');return}
       if(!s.muscles.length&&!s.exercises.length&&!s.cardio.length&&!s.notes){toast('Passet är tomt');return}
@@ -879,7 +882,7 @@ function closePicker(apply){
   if(apply)for(const[k,it]of pk.sel){
     if(draft.exercises.some(e=>e.name.toLowerCase()===k))continue;
     const sg=suggestFor(it.name);
-    draft.exercises.push({name:it.name,sets:[{w:sg?sg.last:null,sets:null,reps:''}]});
+    draft.exercises.push({name:it.name,sets:[unitOf(it.name)==='s'?{w:null,t:sg?sg.last:null,sets:null,reps:''}:{w:sg?sg.last:null,sets:null,reps:''}]});
     if(it.muscle&&MUSCLES.includes(it.muscle))addU(draft.muscles,it.muscle);
   }
   document.getElementById('picker').remove();document.body.style.overflow='';
@@ -1000,7 +1003,7 @@ function loadTemplate(t){
   if(!draft.tpl)draft.tpl=t.id;
   for(const it of t.items.map(rot)){
     if(draft.exercises.some(e=>e.name.toLowerCase()===it.name.toLowerCase()))continue;
-    const sg=suggestFor(it.name),ex={name:it.name,sets:[{w:sg?sg.last:null,sets:it.sets||null,reps:'',target:it.reps||''}]};
+    const sg=suggestFor(it.name),ex={name:it.name,sets:[{...(unitOf(it.name)==='s'?{w:null,t:sg?sg.last:null}:{w:sg?sg.last:null}),sets:it.sets||null,reps:'',target:it.reps||''}]};
     if(it.ss)ex.note='superset '+it.ss[0];
     draft.exercises.push(ex);
   }
