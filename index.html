@@ -486,11 +486,7 @@ function parseSession(text){
     if(/^vila$/.test(low))continue;
     any=true;
     let m;
-    if((m=low.match(/(\d+)\s*kcal/))){
-      const type=low.replace(/\d+\s*kcal/,'').trim();
-      s.cardio.push({type:/band/.test(type)||!type?'Löpband':cap(type),kcal:+m[1]});continue;
-    }
-    if(/^(walk|promenad|gå|löpning|cykel)$/.test(low)){s.cardio.push({type:low==='walk'?'Promenad':cap(low),kcal:null});continue}
+    if((m=cardioOf(low))){s.cardio.push(m);continue}
     const mg=muscleOf(low); if(mg){addU(s.muscles,mg);continue}
     if(/fokus/.test(low)){notes.push(tok);continue}
     const ex=parseExercise(tok);
@@ -568,6 +564,14 @@ DEFAULT_TEMPLATES.push(
     {ss:'B1',name:'Benpress',alt:['Knäböj'],sets:3,reps:'10-12'},{ss:'B2',name:'Weighted ab',alt:['Kabelcrunch'],sets:3,reps:'12-15'},
     {ss:'C1',name:'Hammer curl',alt:['Skivstångscurl'],sets:3,reps:'10-12'},{ss:'C2',name:'Triceps one arm',sets:3,reps:'10-12'}]}
 );
+// "cardio 20min", "löpband 300 kcal", "cykel 30 min 250kcal" → kondition med tid och kcal
+function cardioOf(low){
+  const kcal=low.match(/(\d+)\s*kcal/),min=low.match(/(\d+)\s*min/);
+  const type=low.replace(/\d+\s*(kcal|minuter|min)\b/g,'').trim();
+  if(!kcal&&!/^(cardio|kondition|löpband|band|walk|promenad|gå|löpning|cykel|crosstrainer|trappmaskin|stairmaster)$/.test(type))return null;
+  const t=!type||/band/.test(type)?'Löpband':type==='walk'?'Promenad':type[0].toUpperCase()+type.slice(1);
+  return{type:t,min:min?+min[1]:null,kcal:kcal?+kcal[1]:null};
+}
 function migrate(){
   if(!Array.isArray(db.templates))db.templates=JSON.parse(JSON.stringify(DEFAULT_TEMPLATES));
   if(!db.fbAdded){const ids=new Set(db.templates.map(t=>t.id));DEFAULT_TEMPLATES.filter(t=>t.prog&&!ids.has(t.id)).forEach(t=>db.templates.push(JSON.parse(JSON.stringify(t))));db.fbAdded=true}
@@ -581,7 +585,8 @@ function migrate(){
     db.renamed1=true}
   if(!db.renamed2){for(const t of db.templates)for(const it of t.items)if(it.alt)it.alt=it.alt.map(n=>n==='Leg raise'?'Liggande benlyft':n);db.renamed2=true}
   if(!db.renamed3){for(const x of db.sessions||[])for(const e of x.exercises)if(/^face pulls?$/i.test(e.name.trim()))e.name='Face pulls (bakre axel)';db.renamed3=true}
-  if(!db.timeV2){for(const x of db.sessions||[])for(const e of x.exercises)if(e.unit==='s'||(!e.unit&&/plank/i.test(e.name))){e.unit='s';for(const st of e.sets)if(st.t==null&&st.w!=null){st.t=st.w;st.w=null}}db.timeV2=true} // tid flyttas från w till t så vikt kan loggas också
+  if(!db.timeV2){for(const x of db.sessions||[])for(const e of x.exercises)if(e.unit==='s'||(!e.unit&&/plank/i.test(e.name))){e.unit='s';for(const st of e.sets)if(st.t==null&&st.w!=null){st.t=st.w;st.w=null}}db.timeV2=true}
+  if(!db.cardioV2){for(const x of db.sessions||[]){x.cardio=x.cardio||[];x.exercises=x.exercises.filter(e=>{const c=!e.sets.some(st=>st.w!=null)&&cardioOf(e.name.toLowerCase());if(c)x.cardio.push(c);return!c})}db.cardioV2=true} // tid flyttas från w till t så vikt kan loggas också
 }
 if(!db||!Array.isArray(db.sessions)){db={sessions:[]};importText(document.getElementById('seed').textContent,'2026-10-05')}
 migrate();save();
