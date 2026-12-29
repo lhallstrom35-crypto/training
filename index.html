@@ -734,6 +734,7 @@ function renderLog(){
     <div class="row mt"><button class="btn small" data-act="quick">Tolka text ↓</button><span class="muted small">Fyller i formuläret nedan</span></div>
     <h3>Muskelgrupper</h3>
     <div class="chips">${MUSCLES.map(m=>`<span class="chip ${d.muscles.includes(m)?'on':''}" data-muscle="${m}">${m}</span>`).join('')}</div>
+    ${d.muscles.length?`<details class="mt"><summary>Uppvärmning & stretch</summary><div class="small muted mt">Börja med 5 min lätt kondition.</div>${warmHTML([...new Set(d.muscles.map(groupOfMuscle))])}</details>`:''}
     <h3>Övningar</h3>
     ${d.exercises.map(exHTML).join('')}
     <button class="btn small" data-act="addEx">+ Lägg till övningar</button>
@@ -829,6 +830,8 @@ view.addEventListener('click',e=>{
       }catch(err){if(err.name!=='AbortError')toast('Kunde inte spara backup')}
     },
     openOs(){go('os')},
+    muscleEx(){if(GROUPS.includes(b.dataset.g))openPicker(b.dataset.g)},
+    planDay(){const d=+b.dataset.d,p=db.planDays||[0,2,4];db.planDays=p.includes(d)?p.filter(x=>x!==d):[...p,d].sort();save();render()},
     importJson(){document.getElementById('jsonfile').click()},
     importText(){
       const txt=document.getElementById('imptext').value,end=document.getElementById('impdate').value;
@@ -871,9 +874,22 @@ function buildCatalog(){
   for(const g of GROUPS)cat[g].sort((a,b)=>(usage[b.k]||0)-(usage[a.k]||0)); // mest använda först
   return cat;
 }
+// Uppvärmning och stretch per muskelgrupp
+const WARM={
+  'Bröst':['Armcirklar 30 s + 2 lätta set av första övningen','Dörrkarmsstretch 2×30 s'],
+  'Rygg':['Band pull-aparts 15 st + 2 lätta set','Katt–ko 10 långsamma'],
+  'Axlar':['Armcirklar + band pull-aparts 15 st','Arm över bröstet 30 s per sida'],
+  'Biceps':['Lätt curl 15 reps','Rak arm bakåt mot vägg 30 s per sida'],
+  'Triceps':['Lätt pushdown 15 reps','Armbåge bakom huvudet 30 s per sida'],
+  'Ben':['10 knäböj utan vikt + 10 utfall','Höftböjare i utfall + framsida lår 30 s per sida'],
+  'Vader':['Tåhävningar 20 st','Vadstretch mot vägg 30 s per sida'],
+  'Mage & core':['Katt–ko + dead bug 10 st','Kobra 2×20 s'],
+  'Underarmar':['Handledscirklar 20 st','Handledsstretch, rak arm 30 s'],
+};
+const warmHTML=gs=>gs.filter(g=>WARM[g]).map(g=>`<div class="exline"><span><b>${esc(g)}</b><br><span class="muted small">Stretch: ${esc(WARM[g][1])}</span></span><span class="small">${esc(WARM[g][0])}</span></div>`).join('');
 let pk=null;
-function openPicker(){
-  pk={group:draft.muscles[0]?groupOfMuscle(draft.muscles[0]):'Bröst',sel:new Map(),q:'',items:{}};
+function openPicker(group){
+  pk={group:group||(draft.muscles[0]?groupOfMuscle(draft.muscles[0]):'Bröst'),sel:new Map(),q:'',items:{}};
   const el=document.createElement('div');el.className='sheet';el.id='picker';
   el.innerHTML=`<div class="sheet-head"><div class="row"><b style="flex:1;font-size:17px">Välj övningar</b>
     <button class="btn" data-p="cancel">Avbryt</button><button class="btn primary" data-p="done" id="pdone">Klar</button></div>
@@ -892,7 +908,7 @@ function closePicker(apply){
   }
   document.getElementById('picker').remove();document.body.style.overflow='';
   const n=pk.sel.size;pk=null;
-  if(apply&&n){render();toast(`${n} övning${n>1?'ar':''} tillagd${n>1?'a':''}`)}
+  if(apply&&n){tab==='log'?render():go('log');toast(`${n} övning${n>1?'ar':''} tillagd${n>1?'a':''}`)}
 }
 function renderPicker(){
   const cat=buildCatalog(),q=pk.q.trim().toLowerCase();
@@ -902,7 +918,7 @@ function renderPicker(){
   else items=cat[pk.group];
   items.forEach(it=>pk.items[it.k]=it);
   document.getElementById('pbody').innerHTML=
-    (q?'':`<div class="gtabs">${GROUPS.filter(g=>cat[g].length||g===pk.group).map(g=>`<span class="chip ${g===pk.group?'on':''}" data-g="${esc(g)}">${esc(g)}</span>`).join('')}</div>`)+
+    (q?'':`<div class="gtabs">${GROUPS.filter(g=>cat[g].length||g===pk.group).map(g=>`<span class="chip ${g===pk.group?'on':''}" data-g="${esc(g)}">${esc(g)}</span>`).join('')}</div>${WARM[pk.group]?`<div class="muted small" style="margin:6px 0">Värm upp: ${esc(WARM[pk.group][0])} · Stretch: ${esc(WARM[pk.group][1])}</div>`:''}`)+
     `<div class="plist">${items.map(it=>{
       const on=pk.sel.has(it.k),done=inDraft.has(it.k),sg=suggestFor(it.name);
       return `<div class="pitem ${on?'on':''} ${done?'done':''}" data-k="${esc(it.k)}"><span class="box">${on||done?'✓':''}</span>
@@ -1154,10 +1170,27 @@ function renderSuggest(){
   const nextFb=fb.length?[...fb].sort((a,b)=>lastFb(a).localeCompare(lastFb(b)))[0]:null;
   const fbDone=new Set(db.sessions.filter(s=>s.date>=mon&&fb.some(t=>t.id===s.tpl)).map(s=>s.date)).size;
 
+  // Veckoplan: valda dagar får nästa A/B/C tills veckans 3 pass är gjorda, sedan extrapass
+  const plan=db.planDays||[0,2,4],queue=fb.length?[...fb].sort((a,b)=>lastFb(a).localeCompare(lastFb(b))):[];
+  let cnt=days,qi=0;
+  const planRows=[0,1,2,3,4,5,6].map(i=>{
+    const date=addDays(mon,i),ss=db.sessions.filter(s=>s.date===date),dn=DOW_SHORT[fromISO(date).getDay()];
+    if(ss.length&&date<=today)return{date,dn,done:true,txt:ss.map(s=>s.tpl==='extra'?'Extrapass':(db.templates.find(t=>t.id===s.tpl)||{}).name||musclesOf(s).slice(0,3).join(', ')||'Kondition').join(' + ')};
+    if(date<today||!plan.includes(i))return{date,dn,txt:date<today?'–':'Vila'};
+    const txt=cnt<3&&queue.length?queue[qi++%queue.length].name:'Extrapass – fyller på eftersatta muskler';cnt++;
+    return{date,dn,txt,next:true};
+  });
+  const tight=plan.some(i=>plan.includes(i+1));
   const rows=db.templates.filter(t=>!t.prog).map(t=>({t,since:lastTrained(t)}));
   const due=rows.reduce((a,r)=>((r.since??999)>(a?(a.since??999):-1)?r:a),null);
 
   view.innerHTML=`
+  <div class="card"><h2>Veckoplan v${isoWeek(mon)}</h2>
+    <div class="muted small" style="margin-bottom:8px">Välj dagarna du kan träna:</div>
+    <div class="chips">${['Mån','Tis','Ons','Tor','Fre','Lör','Sön'].map((n,i)=>`<span class="chip ${plan.includes(i)?'on':''}" data-act="planDay" data-d="${i}">${n}</span>`).join('')}</div>
+    <div class="mt">${planRows.map(r=>`<div class="exline"><span>${fmtDate(r.date)}</span><span class="${r.next?'':'muted'}">${r.done?'✓ ':''}${esc(r.txt)}</span></div>`).join('')}</div>
+    ${tight?'<div class="small muted mt">Tips: lägg gärna en vilodag mellan helkroppspassen.</div>':''}
+  </div>
   <div class="seg"><b>Forskningsbaserat</b></div>
   <div class="card">
     <h2>Veckans volym</h2>
@@ -1353,7 +1386,7 @@ function muscleMap(vol,top3){
     <linearGradient id="skin" x1="0" y1="0" x2="0" y2="470" gradientUnits="userSpaceOnUse"><stop stop-color="#a5bff2"/><stop offset="1" stop-color="#7fa0e0"/></linearGradient>
     <filter id="soft" x="-20%" y="-10%" width="140%" height="120%"><feGaussianBlur stdDeviation=".5"/></filter><clipPath id="bal"><path d="${TORSO}"/></clipPath><clipPath id="arm"><path d="${ARM}"/></clipPath></defs>${Object.entries(MAP).map(([side,ms],i)=>{
     const mirror=h=>h+`<g transform="scale(-1,1)">${h}</g>`;
-    const draw=l=>l.map(([m,d])=>{const[,c,o]=osStep(vol[m].n),hot=top3.includes(m);return `<path d="${d}" fill="${hot?'var(--warm)':c}" fill-opacity="${hot?.97:o}" data-tip="${esc(`${m}: ${setTxt(vol[m])} set på 28 dagar`)}"/>`}).join('');
+    const draw=l=>l.map(([m,d])=>{const[,c,o]=osStep(vol[m].n),hot=top3.includes(m);return `<path d="${d}" fill="${hot?'var(--warm)':c}" fill-opacity="${hot?.97:o}" data-act="muscleEx" data-g="${esc(m)}" style="cursor:pointer" data-tip="${esc(`${m}: ${setTxt(vol[m])} set på 28 dagar`)}"/>`}).join('');
     return `<g transform="translate(${102+i*196},2)"><g opacity=".36" fill="url(#skin)"><g stroke="#dbe7ff" stroke-width="1.6"><path d="${HEAD}"/>${mirror(`<path d="${HALF}"/>`)}</g><path d="${HEAD}"/>${mirror(`<path d="${HALF}"/>`)}</g>${mirror(`<g clip-path="url(#bal)"><g filter="url(#soft)">${draw(ms.filter(([m])=>!ARMS.includes(m)))}${i?'':`<path d="${ABS}" fill="none" stroke="#14265c" stroke-opacity=".28" stroke-width="1.3" stroke-linecap="round" pointer-events="none"/>`}</g></g><g clip-path="url(#arm)"><g filter="url(#soft)">${draw(ms.filter(([m])=>ARMS.includes(m)))}</g></g>`)}<text y="484" text-anchor="middle">${side}</text></g>`}).join('')}</svg>`;
 }
 function renderOs(){
@@ -1380,7 +1413,7 @@ function renderOs(){
   <h2 class="os-h">${vol[top].n?`${top} bär lasset. <span>${setTxt(vol[top])} set på 28 dagar.</span>`:'Dags att komma igång. <span>Inga set på 28 dagar.</span>'}</h2>
   <div class="small" style="color:var(--text-secondary)">${new Set(recent.map(s=>s.date)).size} träningsdagar${none.length?` · Otränat: ${none.join(', ')}`:' · Alla muskelgrupper tränade'}</div>
   <div class="os-grid">
-    <div class="card os-map"><h2>Muskelkarta</h2><div class="os-big">${setTxt(total)} <small>set, 28 dagar</small></div>${muscleMap(vol,top3)}
+    <div class="card os-map"><h2>Muskelkarta</h2><div class="os-big">${setTxt(total)} <small>set, 28 dagar</small></div><div class="muted small">Tryck på en muskel för att se övningar</div>${muscleMap(vol,top3)}
       <div class="os-key">${top3.length?`<span><i style="background:var(--warm)"></i>Mest tränat: ${top3.join(', ')}</span>`:''}${OS_STEPS.map(([,c,o,t])=>`<span><i style="background:${c};opacity:${Math.max(o,.3)}"></i>${t}</span>`).join('')}</div>
       <details class="os-goalrow"><summary>✓ ${onGoal.length} av ${VOL_GROUPS.length} muskelgrupper har nått ${OS_GOAL} set</summary><div>${onGoal.join(', ')||'Ingen än'}</div></details></div>
     <div class="card os-w2"><h2>${has1rm?'Estimerat 1RM':'Tyngsta vikt'}</h2>${lifts.length?`<div class="os-key" style="margin:0 0 10px">${lifts.map((l,i)=>`<span><i class="ln" style="border-color:${LIFT_COLORS[i]};border-top-style:${LIFT_DASH[i]?'dotted':'solid'}"></i>${esc(l.name)} <b>${fmtNum(r1(l.pts[l.pts.length-1].value))} kg</b></span>`).join('')}</div>${multiLine(lifts)}`:''}
