@@ -431,8 +431,8 @@ function muscleOf(s){
   return null;
 }
 // Muskelgrupper som en övning automatiskt räknas till i statistiken
-const IMPLIED=[[/curl|\bbi\b/,'Biceps'],[/^incline(?!.*\bbi\b)|chest p(ress|r)?\b|bänk|flyes|dips/,'Bröst'],
-  [/row|lats|shrug|rev fly/,'Rygg'],[/\btri|dips/,'Triceps'],[/utfall|squat|knäböj|marklyft/,'Ben'],
+const IMPLIED=[[/curl|\bbi\b/,'Biceps'],[/^incline(?!.*\bbi\b)|chest p(ress|r)?\b|bänk|flyes|^dips$|bröstdips/,'Bröst'],
+  [/row|lats|shrug|rev fly/,'Rygg'],[/\btri|^dips$/,'Triceps'],[/utfall|squat|knäböj|marklyft/,'Ben'],
   [/delt|axelpress/,'Axlar'],[/leg raise|planka/,'Core']];
 const ALIASES={'chest p':'chest press','chest pr':'chest press','seated curl':'sittande curl maskin',
   'bänk press':'bänkpress','bench press':'bänkpress','leg raises':'leg raise','hangling leg raise i maskin':'hängande leg raise',
@@ -555,7 +555,7 @@ DEFAULT_TEMPLATES.push(
     {ss:'B1',name:'Bulgarian split squat',alt:['Rumänsk marklyft'],sets:3,reps:'8-10'},{ss:'B2',name:'Hängande leg raise',alt:['Liggande benlyft'],sets:3,reps:'10-15'},
     {ss:'C1',name:'Sittande curl maskin',alt:['Preacher curl (biceps)'],sets:3,reps:'10-12'},{ss:'C2',name:'Overhead tri',alt:['Skull crushers (triceps)'],sets:3,reps:'10-12'}]},
   {id:'fb-b',prog:'fb',name:'Helkropp B',muscles:['Bröst','Rygg','Ben','Biceps','Triceps','Axlar','Vader'],items:[
-    {ss:'A1',name:'Chest press',alt:['Dips'],sets:4,reps:'8-12'},{ss:'A2',name:'Wide grip row',alt:['Kelso shrug'],sets:4,reps:'8-12'},
+    {ss:'A1',name:'Chest press',alt:['Bröstdips'],sets:4,reps:'8-12'},{ss:'A2',name:'Wide grip row',alt:['Kelso shrug'],sets:4,reps:'8-12'},
     {ss:'B1',name:'Utfall',alt:['Lårcurl'],sets:3,reps:'10-12'},{ss:'B2',name:'Vadpress',alt:['Stående vadpress'],sets:3,reps:'12-15'},
     {ss:'C1',name:'Incline bi',alt:['Kabelcurl'],sets:3,reps:'10-12'},{ss:'C2',name:'Triceps pushdown',sets:3,reps:'10-12'},
     {ss:'D1',name:'Side delt',alt:['Axelpress'],sets:3,reps:'12-15'},{ss:'D2',name:'Rear delt',alt:['Face pulls (bakre axel)'],sets:3,reps:'12-15'}]},
@@ -586,7 +586,8 @@ function migrate(){
   if(!db.renamed2){for(const t of db.templates)for(const it of t.items)if(it.alt)it.alt=it.alt.map(n=>n==='Leg raise'?'Liggande benlyft':n);db.renamed2=true}
   if(!db.renamed3){for(const x of db.sessions||[])for(const e of x.exercises)if(/^face pulls?$/i.test(e.name.trim()))e.name='Face pulls (bakre axel)';db.renamed3=true}
   if(!db.timeV2){for(const x of db.sessions||[])for(const e of x.exercises)if(e.unit==='s'||(!e.unit&&/plank/i.test(e.name))){e.unit='s';for(const st of e.sets)if(st.t==null&&st.w!=null){st.t=st.w;st.w=null}}db.timeV2=true}
-  if(!db.cardioV2){for(const x of db.sessions||[]){x.cardio=x.cardio||[];x.exercises=x.exercises.filter(e=>{const c=!e.sets.some(st=>st.w!=null)&&cardioOf(e.name.toLowerCase());if(c)x.cardio.push(c);return!c})}db.cardioV2=true} // tid flyttas från w till t så vikt kan loggas också
+  if(!db.cardioV2){for(const x of db.sessions||[]){x.cardio=x.cardio||[];x.exercises=x.exercises.filter(e=>{const c=!e.sets.some(st=>st.w!=null)&&cardioOf(e.name.toLowerCase());if(c)x.cardio.push(c);return!c})}db.cardioV2=true}
+  if(!db.dipsV2){for(const t of db.templates)for(const it of t.items)if(it.alt)it.alt=it.alt.map(n=>n==='Dips'?'Bröstdips':n);db.dipsV2=true} // gamla pass heter kvar "Dips" // tid flyttas från w till t så vikt kan loggas också
 }
 if(!db||!Array.isArray(db.sessions)){db={sessions:[]};importText(document.getElementById('seed').textContent,'2026-10-05')}
 migrate();save();
@@ -848,10 +849,10 @@ view.addEventListener('click',e=>{
 /* ---------- Övningsväljare ---------- */
 // "Namn|Muskelgrupp" när övningen ska räknas till en annan grupp än kategorin
 const CATALOG={
-  'Bröst':['Incline maskin','Incline smithpress','Incline hantelpress','Chest press','Bänkpress','Flyes','Kabelflyes','Pec deck (bröstflyes)','Dips'],
+  'Bröst':['Incline maskin','Incline smithpress','Incline hantelpress','Chest press','Bänkpress','Flyes','Kabelflyes','Pec deck (bröstflyes)','Bröstdips'],
   'Rygg':['Chest supported row','Wide grip row','Rows maskin','Latsdrag','Pull-ups','Hantelrodd','Rev fly','Kelso shrug','Marklyft'],
   'Biceps':['Sittande curl maskin','Bi maskin','Skivstångscurl','Hammer curl','Incline bi','Kabelcurl','Preacher curl (biceps)'],
-  'Triceps':['Overhead tri','Triceps one arm','Triceps pushdown','Skull crushers (triceps)','Dips|Triceps'],
+  'Triceps':['Overhead tri','Triceps one arm','Triceps pushdown','Skull crushers (triceps)','Tricepsdips'],
   'Axlar':['Axelpress','Side delt','Rear delt','Face pulls (bakre axel)','Front raises'],
   'Ben':['Bulgarian split squat','Utfall','Knäböj','Benpress','Lårcurl','Benspark','Rumänsk marklyft'],
   'Vader':['Vadpress','Stående vadpress'],
@@ -1197,7 +1198,7 @@ function renderSuggest(){
     <div class="muted small" style="margin-bottom:10px">Set per muskelgrupp vecka ${isoWeek(mon)}. Målet för bäst resultat är <b>10–20 set per muskel och vecka</b> (ljus zon).</div>
     ${volRows}
     <div class="small mt">${under.length?`${ic('target','lead')}<b>Under 10 set:</b> ${under.join(', ')}. ${daysLeft>1?`${daysLeft} dagar kvar av veckan.`:'Sista dagen i veckan.'}`:ic('check','lead')+'Alla muskelgrupper är i zonen den här veckan.'}</div>
-    <details class="mt"><summary>Hur räknas det?</summary><div class="small muted mt">Set du har loggat räknas som de är. Saknas antal set räknas en övning som 3 set, och en ikryssad muskelgrupp utan övningar som 6 set – då visas ≈. Logga antal set för exakta siffror. Övningar räknas till alla muskler de träffar (t.ex. dips = bröst + triceps).</div></details>
+    <details class="mt"><summary>Hur räknas det?</summary><div class="small muted mt">Set du har loggat räknas som de är. Saknas antal set räknas en övning som 3 set, och en ikryssad muskelgrupp utan övningar som 6 set – då visas ≈. Logga antal set för exakta siffror. Övningar räknas till alla muskler de träffar (t.ex. räknas äldre loggade “Dips” som både bröst och triceps).</div></details>
   </div>
 
   <div class="card">
